@@ -151,12 +151,62 @@
     .repos {
       margin-top: 100px;
     }
+
     .user-info {
       display: flex;
       flex-direction: column;
       gap: 10px;
-    
-    
+
+
+    }
+
+    .repos-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+      margin-bottom: 100px;
+    }
+
+    .repo {
+      padding: 15px;
+      border-radius: 15px;
+      background: linear-gradient(95deg, #111729 3%, #1d1b48 99.61%);
+    }
+
+    .repos-info {
+
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+
+      gap: 20px;
+      margin-top: 10px;
+    }
+
+    .repos-info span {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+
+      gap: 5px;
+    }
+
+    .repos-info span:nth-child(4) {
+      font-size: 12px;
+    }
+
+    .repo {
+      cursor: pointer;
+    }
+    .all-repos{
+      position: absolute;
+      bottom: -50px;
+      margin-top: 50px;
+      text-align: center;
+      width: 100%;
+      
     }
   </style>
 </head>
@@ -177,7 +227,7 @@
 
 
     <nav class="banner-profile">
-      <div class="container d-flex align-items-center justify-content-around flex-wrap py-3">
+      <div class="container d-flex align-items-center justify-content-around py-3">
         <div class="profile-img-container">
           <img id="img-profile" src="https://avatars.githubusercontent.com/u/297711537?v=4" class="img-profile"
             alt="github image">
@@ -197,14 +247,15 @@
           <span class="divider"></span>
           <span id="location">No location available</span>
         </div>
+
       </div>
     </nav>
   </header>
 
-  <section class="repos">
+  <section class="repos mb-5 pb-2" >
     <div class="container">
       <div class="user-info" id="user-info">
-     
+
       </div>
 
       <div class="repos-grid">
@@ -212,11 +263,25 @@
           <h4>Name</h4>
           <p>Description</p>
           <div class="repos-info">
-            <span>License</span>
-            <span>Stars</span>
-            <span>Forks</span>
+            <span>
+              <img src="./resources/Chield_alt.svg" alt="shield">
+              MIT
+            </span>
+            <span>
+              <img src="./resources/Nesting.svg" alt="forks">
+              3123
+            </span>
+            <span>
+              <img src="./resources/Star.svg" alt="stars">
+              222
+            </span>
+            <span>
+              Updated 1 days ago
+            </span>
           </div>
         </div>
+
+
       </div>
     </div>
   </section>
@@ -295,7 +360,7 @@
               document.getElementById('following').innerText = data.following;
               document.getElementById('location').innerText = data.location || 'No location available';
               create_user_repos(data.login, data.bio, data.public_repos);
-              
+
               responseUser.innerHTML = '';
             }, 1000);
           }).catch(error => {
@@ -320,7 +385,7 @@
       const response = await fetch(`https://api.github.com/users/${username}/repos`)
       const data = await response.json();
       console.log(data)
-      return data;
+      return data.slice(0, 4); // Limit to 4 repositories
     }
     function create_element_response(image, username, bio) {
       const profileResponse = document.getElementById('profile-response');
@@ -339,29 +404,68 @@
       `
     }
 
+    function obtenerDiasTranscurridos(fecha1, fecha2) {
+      // Convierte ambas fechas a milisegundos
+      const milisegundos1 = new Date(fecha1).getTime();
+      const milisegundos2 = new Date(fecha2).getTime();
+
+      // Calcula la diferencia absoluta y la pasa a días
+      const diferenciaMs = Math.abs(milisegundos2 - milisegundos1);
+      const milisegundosPorDia = 1000 * 60 * 60 * 24;
+
+      return Math.floor(diferenciaMs / milisegundosPorDia);
+    }
     function create_user_repos(username, bio, repos) {
       const userInfo = document.getElementById('user-info');
+      const repositories = ""
       userInfo.innerHTML = `
 
           <span id="user-response">${username}</span>
           <span id="user-bio">${bio || 'No bio available'}</span>
 
       `
-      load_repos(username)
-      // .then(data => {
-      //   data.forEach(repo => {
-      //     const repoElement = document.createElement('div');
-      //     repoElement.classList.add('profile-item');
-      //     repoElement.innerHTML = `
-      //       <span>${repo.name}</span>
-      //       <span class="divider"></span>
-      //       <span>${repo.description || 'No description'}</span>
-      //     `;
-      //     userInfo.appendChild(repoElement);
-      //   });
-      // }).catch(error => {
-      //   console.error('Error fetching repositories:', error);
-      // });
+
+      load_repos(username).then(data => {
+        const repoView = document.createElement('div');
+        repoView.textContent = 'View all repositories';
+        repoView.style.cursor = 'pointer';
+        repoView.classList.add('text-center', 'mt-3', 'text-decoration-underline', 'all-repos');
+        const reposGrid = document.querySelector('.repos-grid');
+        reposGrid.innerHTML = '';
+        data.forEach(repo => {
+          const repoElement = document.createElement('div');
+
+          repoElement.classList.add('repo');
+          repoElement.addEventListener('click', () => {
+            window.open(repo.html_url, '_blank');
+          });
+          repoElement.classList.add('repo');
+          repoElement.innerHTML = `
+            <h4>${repo.name}</h4>
+            <p>${repo.description || 'No description available'}</p>
+            <div class="repos-info">
+              <span>
+                <img src="./resources/Chield_alt.svg" alt="shield">
+                ${repo.license ? repo.license.name : 'No license'}
+              </span>
+              <span>
+                <img src="./resources/Nesting.svg" alt="forks">
+                ${repo.forks_count}
+              </span>
+              <span>
+                <img src="./resources/Star.svg" alt="stars">
+                ${repo.stargazers_count}
+              </span>
+              <span>
+                Updated ${obtenerDiasTranscurridos(repo.updated_at, new Date())} days ago
+              </span>
+            </div>
+          `;
+          reposGrid.appendChild(repoElement);
+
+        });
+        reposGrid.appendChild(repoView);
+      })
     }
   </script>
 </body>
